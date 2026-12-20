@@ -18,17 +18,22 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.navDeepLink
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.gramirez.games.notifications.NotificationsHelper
 import com.gramirez.games.screen.GuessScreen
 import com.gramirez.games.screen.HoroscopeScreen
 import com.gramirez.games.screen.LotteryScreen
@@ -40,12 +45,17 @@ import kotlinx.coroutines.launch
 
 @Composable
 @SuppressLint("ViewModelConstructorInComposable")
-fun GameNavigation() {
+fun GameNavigation(
+    deepLink: String? = null,
+    onDeepLinkHandled: () -> Unit = {}
+) {
     val navController =  rememberNavController()
 
-    val lotteryViewModel = LotteryViewModel()
-    val guessViewModel = GuessViewModel()
-    val horoscopeViewModel = HoroscopeViewModel()
+    // Sin remember, cada recomposición crearía ViewModels nuevos y perdería los números
+    // generados (y con ellos la animación y la notificación).
+    val lotteryViewModel = remember { LotteryViewModel() }
+    val guessViewModel = remember { GuessViewModel() }
+    val horoscopeViewModel = remember { HoroscopeViewModel() }
 
     val scaffoldState = rememberScaffoldState()
     val scope = rememberCoroutineScope ()
@@ -141,7 +151,10 @@ fun GameNavigation() {
                     navController
                 )
             }
-            composable("lottery") {
+            composable(
+                route = "lottery",
+                deepLinks = listOf(navDeepLink { uriPattern = NotificationsHelper.DEEP_LINK_LOTTERY })
+            ) {
                 LotteryScreen(
                     navController,
                     lotteryViewModel
@@ -154,7 +167,10 @@ fun GameNavigation() {
                 )
             }
 
-            composable("horoscope") {
+            composable(
+                route = "horoscope",
+                deepLinks = listOf(navDeepLink { uriPattern = NotificationsHelper.DEEP_LINK_HOROSCOPE })
+            ) {
                 HoroscopeScreen(
                     navController,
                     horoscopeViewModel
@@ -162,5 +178,18 @@ fun GameNavigation() {
             }
         }
 
+    }
+
+    // rememberNavController() no aplica el deep link por sí solo en Compose: hay que navegar.
+    LaunchedEffect(deepLink) {
+        val uri = deepLink ?: return@LaunchedEffect
+        NotificationsHelper.routeFor(uri)?.let { route ->
+            navController.navigate(route) {
+                // Dos toques en la notificación no apilan dos veces la misma pantalla.
+                launchSingleTop = true
+                popUpTo(navController.graph.findStartDestination().id)
+            }
+        }
+        onDeepLinkHandled()
     }
 }

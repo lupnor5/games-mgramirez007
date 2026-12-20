@@ -3,7 +3,6 @@ package com.gramirez.games.viewmodel
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.gramirez.games.network.APIClient
 import com.gramirez.games.network.GameService
 import kotlinx.coroutines.launch
@@ -20,8 +19,6 @@ class HoroscopeViewModel : ViewModel(){
     val content = mutableStateOf<String?>(null)
 
     fun findContent() {
-        isLoading.value = true
-
         val number = inputNumber.value.toIntOrNull()
 
         if (number == null) {

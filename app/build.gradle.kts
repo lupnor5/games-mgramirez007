@@ -81,4 +81,7 @@ dependencies {
     // Esto trae Scaffold, rememberScaffoldState(), Snackbar, Drawer, etc.
    implementation("androidx.compose.material:material:1.5.1")
 
+    // WorkManager para el recordatorio diario del horóscopo
+    implementation("androidx.work:work-runtime-ktx:2.9.1")
+
 }

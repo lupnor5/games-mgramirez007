@@ -3,7 +3,6 @@ package com.gramirez.games.viewmodel
 import androidx.compose.runtime.mutableStateOf
 import com.gramirez.games.network.APIClient
 import com.gramirez.games.network.GameService
-import java.sql.SQLException
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.launch
@@ -17,6 +16,9 @@ class GuessViewModel : ViewModel() {
     val result = mutableStateOf<String?>(null)
     val errorMessage = mutableStateOf<String?>(null)
 
+    // El servicio devuelve solo texto, así que el acierto se deduce de su contenido.
+    val resultIsHit = mutableStateOf(false)
+
     fun verify() {
         val number = inputNumber.value.toIntOrNull()
 
@@ -29,16 +31,23 @@ class GuessViewModel : ViewModel() {
             isLoading.value = true
             errorMessage.value = null
 
+            // Se limpia antes de la llamada para que el mensaje salga y vuelva a entrar
+            // de la animación, aunque el resultado sea idéntico al anterior.
+            result.value = null
+
             try {
                 val resNum = guessService.verifyAttempt(number)
+                resultIsHit.value = resNum.contains(HIT_MARKER, ignoreCase = true)
                 result.value = resNum
-            } catch (e: SQLException) {
-                errorMessage.value = e.message ?: "There was an SQL error on number verification!"
-            } catch (e2: Exception) {
-                errorMessage.value = e2.message ?: "something went wrong on number verification!"
+            } catch (e: Exception) {
+                errorMessage.value = e.message ?: "something went wrong on number verification!"
             } finally {
                 isLoading.value = false
             }
         }
+    }
+
+    companion object {
+        private const val HIT_MARKER = "adivinaste"
     }
 }

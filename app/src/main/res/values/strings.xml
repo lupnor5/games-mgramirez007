@@ -1,3 +1,23 @@
 <resources>
     <string name="app_name">Games</string>
+
+    <!-- Canales de notificación -->
+    <string name="channel_horoscope_name">Horóscopo diario</string>
+    <string name="channel_horoscope_desc">Recordatorio para revisar tu horóscopo del día</string>
+    <string name="channel_lottery_name">Números de la suerte</string>
+    <string name="channel_lottery_desc">Aviso cuando tu combinación ya está generada</string>
+
+    <!-- Notificación de recordatorio del horóscopo -->
+    <string name="notif_horoscope_title">Tu horóscopo del día ya está disponible</string>
+    <string name="notif_horoscope_text">Toca aquí para leerlo en Games</string>
+
+    <!-- Notificación de la lotería -->
+    <string name="notif_lottery_title">Tus números de la suerte están listos</string>
+
+    <!-- Interruptor de la pantalla del horóscopo -->
+    <string name="horoscope_reminder_switch">Recordarme mi horóscopo todos los días</string>
+    <string name="horoscope_reminder_permission">Activa las notificaciones en los ajustes de la app para recibir el recordatorio</string>
+
+    <!-- Botón de demostración: publica el recordatorio sin esperar al Worker -->
+    <string name="main_try_reminder">Probar recordatorio</string>
 </resources>
